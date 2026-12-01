@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Play Arena</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#12131a;--card:#1c1e2a;--acc:#19d3a2;--acc2:#ff5fa2;--txt:#f2f3f8;--mut:#8b90a7}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #262938}
+  .bal small{display:block;color:var(--mut);font-size:12px}
+  .bal b{font-size:24px;color:var(--acc)}
+  button{font:inherit;border:0;border-radius:14px;padding:12px 16px;color:#06130f;background:var(--acc);font-weight:700}
+  button.sec{background:#2a2d3f;color:var(--txt)}
+  button.pink{background:var(--acc2);color:#fff}
+  button:disabled{opacity:.4}
+  .wrap{padding:16px}
+  .tile{border-radius:20px;padding:22px;margin-bottom:14px;font-size:22px;font-weight:800;cursor:pointer}
+  .t1{background:linear-gradient(135deg,#1d6fff,#19d3a2)}
+  .t2{background:linear-gradient(135deg,#7b2ff7,#ff5fa2)}
+  .tile small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:4px}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+  input,select{width:100%;background:#12131a;color:var(--txt);border:1px solid #2f3248;border-radius:12px;padding:12px;font:inherit}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .big{font-size:56px;font-weight:900;text-align:center;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .cell{aspect-ratio:1;border-radius:12px;background:#2a2d3f;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .cell.gem{background:#0f4d3e}.cell.bomb{background:#6a1d3d}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#171925;border-top:1px solid #262938}
+  nav a{flex:1;text-align:center;padding:14px 0;color:var(--mut);font-size:13px}
+  nav a.on{color:var(--acc)}
+  .note{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="bal"><small>Демо-баланс (виртуальные очки)</small><b id="bal">1000</b></div>
+  <button class="sec" onclick="resetBal()">Сбросить</button>
+</header>
+
+<div class="wrap">
+  <section id="home">
+    <div class="tile t1" onclick="show('crash')">🚀 Ракета<small>Забери очки до взрыва</small></div>
+    <div class="tile t2" onclick="show('mines')">💎 Мины<small>Открывай кристаллы, обходи мины</small></div>
+    <div class="note">Игры не используют реальные деньги или криптовалюту.</div>
+  </section>
+
+  <section id="crash" class="hide">
+    <div class="card">
+      <div class="big" id="mult">1.00x</div>
+      <input id="cbet" type="number" value="50" min="1">
+      <div class="row">
+        <button id="cgo" style="flex:1" onclick="crashStart()">Старт</button>
+        <button id="cout" class="pink" style="flex:1" onclick="crashOut()" disabled>Забрать</button>
+      </div>
+      <div class="note" id="cmsg"></div>
+    </div>
+  </section>
+
+  <section id="mines" class="hide">
+    <div class="card">
+      <input id="mbet" type="number" value="50" min="1">
+      <select id="mcnt" style="margin-top:10px">
+        <option>3</option><option selected>5</option><option>8</option><option>12</option>
+      </select>
+      <div class="row">
+        <button id="mgo" style="flex:1" onclick="minesStart()">Начать</button>
+        <button id="mout" class="pink" style="flex:1" onclick="minesOut()" disabled>Забрать <span id="mx">1.00x</span></button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="note" id="mmsg"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <a id="n-home" class="on" onclick="show('home')">Главная</a>
+  <a id="n-crash" onclick="show('crash')">Ракета</a>
+  <a id="n-mines" onclick="show('mines')">Мины</a>
+</nav>
+
+<script>
+const tg = window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+let bal = +(localStorage.getItem('bal') ?? 1000);
+const $ = id => document.getElementById(id);
+function setBal(v){bal=Math.max(0,Math.floor(v));localStorage.setItem('bal',bal);$('bal').textContent=bal;}
+function resetBal(){setBal(1000);}
+setBal(bal);
+function show(n){
+  ['home','crash','mines'].forEach(s=>{$(s).classList.toggle('hide',s!==n);$('n-'+s).classList.toggle('on',s===n);});
+}
+function readBet(id){
+  const b=Math.floor(+$(id).value);
+  if(!(b>=1)||b>bal){alert('Неверная ставка');return null;}
+  return b;
+}
+// честный генератор
+function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}
+
+/* ---------- РАКЕТА ---------- */
+let c={run:false,bet:0,m:1,crashAt:1,t0:0,raf:0};
+function crashStart(){
+  const b=readBet('cbet'); if(!b||c.run) return;
+  setBal(bal-b);
+  c={run:true,bet:b,m:1,crashAt:Math.max(1,Math.floor(97/(1-rnd()))/100),t0:performance.now(),raf:0};
+  $('cgo').disabled=true;$('cout').disabled=false;$('cmsg').textContent='';$('mult').style.color='';
+  const tick=now=>{
+    c.m=Math.exp((now-c.t0)/6000*Math.LN10*0.6);
+    if(c.m>=c.crashAt){
+      c.m=c.crashAt;c.run=false;
+      $('mult').textContent=c.m.toFixed(2)+'x';$('mult').style.color='#ff5fa2';
+      $('cmsg').textContent='💥 Взрыв на '+c.m.toFixed(2)+'x';
+      $('cgo').disabled=false;$('cout').disabled=true;return;
+    }
+    $('mult').textContent=c.m.toFixed(2)+'x';
+    c.raf=requestAnimationFrame(tick);
+  };
+  c.raf=requestAnimationFrame(tick);
+}
+function crashOut(){
+  if(!c.run) return;
+  c.run=false;cancelAnimationFrame(c.raf);
+  const win=Math.floor(c.bet*c.m);setBal(bal+win);
+  $('mult').style.color='#19d3a2';
+  $('cmsg').textContent='Забрано '+win+' очков на '+c.m.toFixed(2)+'x';
+  $('cgo').disabled=false;$('cout').disabled=true;
+}
+
+/* ---------- МИНЫ ---------- */
+let m={run:false};
+function minesMult(opened,mines){
+  let x=0.97;
+  for(let i=0;i<opened;i++) x*=(25-i)/(25-mines-i);
+  return x;
+}
+function drawGrid(){
+  const g=$('grid');g.innerHTML='';
+  for(let i=0;i<25;i++){
+    const d=document.createElement('div');d.className='cell';d.id='c'+i;
+    d.onclick=()=>minesPick(i);g.appendChild(d);
+  }
+}
+drawGrid();
+function minesStart(){
+  const b=readBet('mbet'); if(!b||m.run) return;
+  setBal(bal-b);
+  const n=+$('mcnt').value, set=new Set();
+  while(set.size<n) set.add(Math.floor(rnd()*25));
+  m={run:true,bet:b,n,bombs:set,opened:0};
+  drawGrid();$('mmsg').textContent='';$('mx').textContent='1.00x';
+  $('mgo').disabled=true;$('mout').disabled=true;
+}
+function minesPick(i){
+  if(!m.run||$('c'+i).textContent) return;
+  const el=$('c'+i);
+  if(m.bombs.has(i)){
+    m.run=false;revealAll();el.textContent='💣';
+    $('mmsg').textContent='💥 Мина! Ставка проиграна';
+    $('mgo').disabled=false;$('mout').disabled=true;return;
+  }
+  el.textContent='💎';el.classList.add('gem');m.opened++;
+  $('mx').textContent=minesMult(m.opened,m.n).toFixed(2)+'x';
+  $('mout').disabled=false;
+  if(m.opened===25-m.n) minesOut();
+}
+function revealAll(){
+  m.bombs.forEach(i=>{const e=$('c'+i);e.textContent='💣';e.classList.add('bomb');});
+}
+function minesOut(){
+  if(!m.run||m.opened===0) return;
+  m.run=false;
+  const x=minesMult(m.opened,m.n),win=Math.floor(m.bet*x);
+  setBal(bal+win);revealAll();
+  $('mmsg').textContent='Забрано '+win+' очков ('+x.toFixed(2)+'x)';
+  $('mgo').disabled=false;$('mout').disabled=true;
+}
+</script>
+</body>
+</html>
