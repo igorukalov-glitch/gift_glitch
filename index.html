@@ -1,182 +1,126 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Play Arena</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{--bg:#12131a;--card:#1c1e2a;--acc:#19d3a2;--acc2:#ff5fa2;--txt:#f2f3f8;--mut:#8b90a7}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
-  header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #262938}
-  .bal small{display:block;color:var(--mut);font-size:12px}
-  .bal b{font-size:24px;color:var(--acc)}
-  button{font:inherit;border:0;border-radius:14px;padding:12px 16px;color:#06130f;background:var(--acc);font-weight:700}
-  button.sec{background:#2a2d3f;color:var(--txt)}
-  button.pink{background:var(--acc2);color:#fff}
-  button:disabled{opacity:.4}
-  .wrap{padding:16px}
-  .tile{border-radius:20px;padding:22px;margin-bottom:14px;font-size:22px;font-weight:800;cursor:pointer}
-  .t1{background:linear-gradient(135deg,#1d6fff,#19d3a2)}
-  .t2{background:linear-gradient(135deg,#7b2ff7,#ff5fa2)}
-  .tile small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:4px}
-  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
-  input,select{width:100%;background:#12131a;color:var(--txt);border:1px solid #2f3248;border-radius:12px;padding:12px;font:inherit}
-  .row{display:flex;gap:10px;margin-top:10px}
-  .big{font-size:56px;font-weight:900;text-align:center;margin:14px 0}
-  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
-  .cell{aspect-ratio:1;border-radius:12px;background:#2a2d3f;display:flex;align-items:center;justify-content:center;font-size:26px}
-  .cell.gem{background:#0f4d3e}.cell.bomb{background:#6a1d3d}
-  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#171925;border-top:1px solid #262938}
-  nav a{flex:1;text-align:center;padding:14px 0;color:var(--mut);font-size:13px}
-  nav a.on{color:var(--acc)}
-  .note{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
-  .hide{display:none}
-</style>
-</head>
-<body>
-<header>
-  <div class="bal"><small>Демо-баланс (виртуальные очки)</small><b id="bal">1000</b></div>
-  <button class="sec" onclick="resetBal()">Сбросить</button>
-</header>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#121214;color:#fff;font-family:-apple-system,Roboto,sans-serif;padding-bottom:90px}
+.top{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #2a2a2e}
+.ava{width:52px;height:52px;border-radius:50%;background:linear-gradient(#c58cf0,#8a4fd8);display:grid;place-items:center;font-size:24px;font-weight:700}
+.bal small{color:#9a9aa5;font-size:14px}.bal b{font-size:28px;display:block}
+.btn{background:#7b61e0;color:#fff;border:0;border-radius:16px;padding:14px 20px;font-size:17px;font-weight:600;cursor:pointer}
+.btn.g{background:#2a2a30}.btn.full{width:100%;margin-top:10px}.top .btn{margin-left:auto}
+.live{display:flex;gap:8px;overflow:auto;padding:16px}.live div{min-width:62px;height:62px;border-radius:12px;background:#e8b73c;display:grid;place-items:center;font-size:28px;flex:none}
+.ban{margin:0 16px 14px;border-radius:26px;height:130px;padding:20px;font-size:28px;font-weight:800;display:flex;align-items:flex-end;position:relative;overflow:hidden;cursor:pointer}
+.ban i{position:absolute;right:20px;top:10px;font-size:64px;font-style:normal}
+.ban em{position:absolute;top:14px;left:20px;background:#fff;color:#e8742c;font-size:14px;padding:6px 12px;border-radius:10px;font-style:normal}
+.b1{background:linear-gradient(135deg,#7da7f0,#4a78d8)}.b2{background:linear-gradient(135deg,#f7c548,#e8962c)}.b3{background:linear-gradient(135deg,#6a2fd0,#3a1a90)}
+.two{display:flex;gap:12px;margin:0 16px}.card{flex:1;height:200px;border-radius:26px;border:2px solid #e8b73c;background:#1c1c20;text-align:center;font-size:34px;font-weight:900;padding-top:16px;cursor:pointer}
+.card.p{border-color:#7b61e0}.card small{display:block;font-size:14px;color:#9a9aa5;font-weight:400;margin-top:8px}.card i{display:block;font-size:70px;font-style:normal;margin-top:24px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#18181b;padding:8px 4px 14px}
+nav a{flex:1;text-align:center;font-size:12px;color:#aaa;padding:6px}nav a i{display:block;font-size:24px;font-style:normal}nav a.on{color:#fff;background:#7b61e0;border-radius:18px}
+.scr{display:none;padding:16px}.scr.on{display:block}.back{color:#9a9aa5;margin-bottom:12px;cursor:pointer}
+input{width:100%;background:#1c1c20;border:1px solid #333;color:#fff;border-radius:14px;padding:14px;font-size:18px;margin-top:8px}
+h2{margin-bottom:10px}.row{display:flex;gap:8px}.row>*{flex:1}.big{font-size:60px;text-align:center;font-weight:800;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.grid button{aspect-ratio:1;border-radius:12px;border:0;background:#2a2a30;font-size:24px;color:#fff}
+.li{padding:10px 0;border-bottom:1px solid #2a2a2e;display:flex;justify-content:space-between}.mut{color:#9a9aa5;font-size:14px}
+#toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#333;padding:10px 18px;border-radius:12px;display:none;z-index:9}
+</style></head><body>
+<div id="toast"></div>
+<div class="top"><div class="ava" id="ava">?</div><div class="bal"><small>Ваш баланс</small><b>💎 <span id="bal">0</span></b></div><button class="btn" onclick="go('dep')">Пополнить</button></div>
 
-<div class="wrap">
-  <section id="home">
-    <div class="tile t1" onclick="show('crash')">🚀 Ракета<small>Забери очки до взрыва</small></div>
-    <div class="tile t2" onclick="show('mines')">💎 Мины<small>Открывай кристаллы, обходи мины</small></div>
-    <div class="note">Игры не используют реальные деньги или криптовалюту.</div>
-  </section>
-
-  <section id="crash" class="hide">
-    <div class="card">
-      <div class="big" id="mult">1.00x</div>
-      <input id="cbet" type="number" value="50" min="1">
-      <div class="row">
-        <button id="cgo" style="flex:1" onclick="crashStart()">Старт</button>
-        <button id="cout" class="pink" style="flex:1" onclick="crashOut()" disabled>Забрать</button>
-      </div>
-      <div class="note" id="cmsg"></div>
-    </div>
-  </section>
-
-  <section id="mines" class="hide">
-    <div class="card">
-      <input id="mbet" type="number" value="50" min="1">
-      <select id="mcnt" style="margin-top:10px">
-        <option>3</option><option selected>5</option><option>8</option><option>12</option>
-      </select>
-      <div class="row">
-        <button id="mgo" style="flex:1" onclick="minesStart()">Начать</button>
-        <button id="mout" class="pink" style="flex:1" onclick="minesOut()" disabled>Забрать <span id="mx">1.00x</span></button>
-      </div>
-      <div class="grid" id="grid"></div>
-      <div class="note" id="mmsg"></div>
-    </div>
-  </section>
+<div id="home" class="scr on" style="padding:0">
+<div class="live" id="live"></div>
+<div class="ban b1" onclick="go('rocket')"><em>🔥 ХИТ</em><i>🚀</i>РАКЕТКА</div>
+<div class="ban b2" onclick="go('pvp')"><i>⚔️</i>PVP HUB</div>
+<div class="ban b3" onclick="go('play')"><em style="color:#2a9a4a">NEW</em><i>🎮</i>PLAY HUB</div>
+<div class="two"><div class="card" onclick="free24()">FREE24<i>💍</i><small id="f24">Бонус раз в 24ч</small></div><div class="card p" onclick="freeCh()">FREE<i>🎁</i><small>Подписка на канал</small></div></div>
 </div>
 
-<nav>
-  <a id="n-home" class="on" onclick="show('home')">Главная</a>
-  <a id="n-crash" onclick="show('crash')">Ракета</a>
-  <a id="n-mines" onclick="show('mines')">Мины</a>
-</nav>
+<div id="play" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>PLAY HUB</h2>
+<div class="ban b3" style="margin:0 0 12px" onclick="go('upgrade')">Upgrade</div><div class="ban b3" style="margin:0 0 12px" onclick="go('plinko')">Plinko</div><div class="ban b3" style="margin:0" onclick="go('mines')">Mines</div></div>
 
+<div id="pvp" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>PVP HUB</h2>
+<div class="ban b2" style="margin:0 0 12px" onclick="openPvp('solo')">SOLO</div><div class="ban b2" style="margin:0" onclick="openPvp('team')">TEAM</div></div>
+
+<div id="rocket" class="scr"><div class="back" onclick="go('home')">← Назад</div><div class="big" id="rm">1.00x</div>
+<div class="mut" style="text-align:center" id="rs"></div><div class="mut" id="rh" style="margin:8px 0"></div>
+<input id="rb" type="number" step="0.01" value="0.05"><button class="btn full" id="rbtn" onclick="rocketBtn()">Поставить</button></div>
+
+<div id="mines" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>Mines</h2>
+<div class="row"><input id="mb" type="number" step="0.01" value="0.05"><input id="mm" type="number" value="3" min="1" max="24"></div>
+<div class="grid" id="mg"></div><div class="mut" id="mi">Ставка / число мин</div>
+<button class="btn full" id="mbtn" onclick="minesBtn()">Начать</button></div>
+
+<div id="plinko" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>Plinko</h2>
+<div class="big" id="pr">—</div><div class="mut" style="text-align:center">13x · 3x · 1.3x · 0.7x · 0.4x · 0.7x · 1.3x · 3x · 13x</div>
+<input id="pb" type="number" step="0.01" value="0.05"><button class="btn full" onclick="plinko()">Бросить шар</button></div>
+
+<div id="upgrade" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>Upgrade</h2>
+<div class="big" id="ur">—</div><div class="mut">Шанс: <span id="uc">30</span>% (x<span id="um"></span>)</div>
+<input type="range" id="ucs" min="5" max="80" value="30" style="padding:0" oninput="uUp()"><input id="ub" type="number" step="0.01" value="0.05">
+<button class="btn full" onclick="upgrade()">Апгрейд</button></div>
+
+<div id="pvpg" class="scr"><div class="back" onclick="go('pvp')">← Назад</div><h2 id="pt"></h2><div class="big" id="pp" style="font-size:36px"></div>
+<div class="mut" id="pl"></div><input id="pvb" type="number" step="0.01" value="0.05">
+<div class="row" id="pbtns"></div><div id="plist"></div></div>
+
+<div id="dep" class="scr"><div class="back" onclick="go('home')">← Назад</div><h2>Пополнение TON</h2>
+<div class="mut">Отправьте TON на адрес и обязательно укажите комментарий:</div>
+<input id="da" readonly onclick="cp(this)"><input id="dc" readonly onclick="cp(this)">
+<button class="btn full" id="dpay">Открыть кошелёк</button>
+<h2 style="margin-top:22px">Пополнение звёздами</h2><input id="st" type="number" value="100"><button class="btn full g" onclick="stars()">Купить ⭐</button>
+<h2 style="margin-top:22px">Вывод (вручную)</h2><input id="wa" placeholder="Адрес TON"><input id="wm" type="number" step="0.1" placeholder="Сумма, TON">
+<button class="btn full g" onclick="wd()">Запросить вывод</button></div>
+
+<div id="inv" class="scr"><h2>Инвентарь · история</h2><div id="il"></div></div>
+<div id="ref" class="scr"><h2>Пригласить</h2><div class="mut">Вы получаете 1% с каждой ставки друзей</div><input id="rl" readonly onclick="cp(this)"><div class="mut" id="rc" style="margin-top:10px"></div></div>
+<div id="rat" class="scr"><h2>Рейтинг</h2><div id="rl2"></div></div>
+<div id="rew" class="scr"><h2>Награды</h2><div class="card" style="width:100%;height:auto;padding:20px;font-size:22px" onclick="free24()">FREE24 — забрать</div><div class="card p" style="width:100%;height:auto;padding:20px;margin-top:12px;font-size:22px" onclick="freeCh()">FREE — подписка</div></div>
+
+<nav><a onclick="go('inv')"><i>📦</i>Инвентарь</a><a onclick="go('ref')"><i>👥</i>Пригласить</a><a class="on" onclick="go('home')"><i>🏠</i>Главная</a><a onclick="go('rat')"><i>🏆</i>Рейтинг</a><a onclick="go('rew')"><i>🎁</i>Награды</a></nav>
 <script>
-const tg = window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
-let bal = +(localStorage.getItem('bal') ?? 1000);
-const $ = id => document.getElementById(id);
-function setBal(v){bal=Math.max(0,Math.floor(v));localStorage.setItem('bal',bal);$('bal').textContent=bal;}
-function resetBal(){setBal(1000);}
-setBal(bal);
-function show(n){
-  ['home','crash','mines'].forEach(s=>{$(s).classList.toggle('hide',s!==n);$('n-'+s).classList.toggle('on',s===n);});
-}
-function readBet(id){
-  const b=Math.floor(+$(id).value);
-  if(!(b>=1)||b>bal){alert('Неверная ставка');return null;}
-  return b;
-}
-// честный генератор
-function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}
-
-/* ---------- РАКЕТА ---------- */
-let c={run:false,bet:0,m:1,crashAt:1,t0:0,raf:0};
-function crashStart(){
-  const b=readBet('cbet'); if(!b||c.run) return;
-  setBal(bal-b);
-  c={run:true,bet:b,m:1,crashAt:Math.max(1,Math.floor(97/(1-rnd()))/100),t0:performance.now(),raf:0};
-  $('cgo').disabled=true;$('cout').disabled=false;$('cmsg').textContent='';$('mult').style.color='';
-  const tick=now=>{
-    c.m=Math.exp((now-c.t0)/6000*Math.LN10*0.6);
-    if(c.m>=c.crashAt){
-      c.m=c.crashAt;c.run=false;
-      $('mult').textContent=c.m.toFixed(2)+'x';$('mult').style.color='#ff5fa2';
-      $('cmsg').textContent='💥 Взрыв на '+c.m.toFixed(2)+'x';
-      $('cgo').disabled=false;$('cout').disabled=true;return;
-    }
-    $('mult').textContent=c.m.toFixed(2)+'x';
-    c.raf=requestAnimationFrame(tick);
-  };
-  c.raf=requestAnimationFrame(tick);
-}
-function crashOut(){
-  if(!c.run) return;
-  c.run=false;cancelAnimationFrame(c.raf);
-  const win=Math.floor(c.bet*c.m);setBal(bal+win);
-  $('mult').style.color='#19d3a2';
-  $('cmsg').textContent='Забрано '+win+' очков на '+c.m.toFixed(2)+'x';
-  $('cgo').disabled=false;$('cout').disabled=true;
-}
-
-/* ---------- МИНЫ ---------- */
-let m={run:false};
-function minesMult(opened,mines){
-  let x=0.97;
-  for(let i=0;i<opened;i++) x*=(25-i)/(25-mines-i);
-  return x;
-}
-function drawGrid(){
-  const g=$('grid');g.innerHTML='';
-  for(let i=0;i<25;i++){
-    const d=document.createElement('div');d.className='cell';d.id='c'+i;
-    d.onclick=()=>minesPick(i);g.appendChild(d);
-  }
-}
-drawGrid();
-function minesStart(){
-  const b=readBet('mbet'); if(!b||m.run) return;
-  setBal(bal-b);
-  const n=+$('mcnt').value, set=new Set();
-  while(set.size<n) set.add(Math.floor(rnd()*25));
-  m={run:true,bet:b,n,bombs:set,opened:0};
-  drawGrid();$('mmsg').textContent='';$('mx').textContent='1.00x';
-  $('mgo').disabled=true;$('mout').disabled=true;
-}
-function minesPick(i){
-  if(!m.run||$('c'+i).textContent) return;
-  const el=$('c'+i);
-  if(m.bombs.has(i)){
-    m.run=false;revealAll();el.textContent='💣';
-    $('mmsg').textContent='💥 Мина! Ставка проиграна';
-    $('mgo').disabled=false;$('mout').disabled=true;return;
-  }
-  el.textContent='💎';el.classList.add('gem');m.opened++;
-  $('mx').textContent=minesMult(m.opened,m.n).toFixed(2)+'x';
-  $('mout').disabled=false;
-  if(m.opened===25-m.n) minesOut();
-}
-function revealAll(){
-  m.bombs.forEach(i=>{const e=$('c'+i);e.textContent='💣';e.classList.add('bomb');});
-}
-function minesOut(){
-  if(!m.run||m.opened===0) return;
-  m.run=false;
-  const x=minesMult(m.opened,m.n),win=Math.floor(m.bet*x);
-  setBal(bal+win);revealAll();
-  $('mmsg').textContent='Забрано '+win+' очков ('+x.toFixed(2)+'x)';
-  $('mgo').disabled=false;$('mout').disabled=true;
-}
-</script>
-</body>
-</html>
+const tg=Telegram.WebApp;tg.ready();tg.expand();let me,cur='home',pm,tim;
+const $=i=>document.getElementById(i),T=n=>(n/1e9).toFixed(3);
+async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'x-init-data':tg.initData,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(j.error)toast(j.error);return j}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+function cp(e){navigator.clipboard?.writeText(e.value);toast('Скопировано')}
+async function refresh(){me=await api('me');if(me.error)return;$('bal').textContent=T(me.balance);$('ava').textContent=(me.name||'?')[0];
+$('da').value=me.address;$('dc').value=me.comment;$('rl').value='https://t.me/YOUR_BOT/app?startapp=ref'+me.id;$('rc').textContent='Приглашено: '+me.refs;
+$('dpay').onclick=()=>tg.openLink('ton://transfer/'+me.address+'?text='+me.comment);
+$('f24').textContent=me.free24_in?'Через '+Math.ceil(me.free24_in/36e5)+' ч':'Забрать 0.005'}
+function go(s){clearInterval(tim);cur=s;document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));$(s==='pvpg'?'pvpg':s).classList.add('on');
+document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));refresh();
+if(s==='home')loadLive();if(s==='rocket'){rocketPoll();tim=setInterval(rocketPoll,250)}if(s==='inv')hist();if(s==='rat')rating();if(s==='upgrade')uUp()}
+const E={rocket:'🚀',mines:'💣',plinko:'🔮',upgrade:'⬆️','pvp-solo':'👑','pvp-team':'⚔️'};
+async function loadLive(){const j=await api('live');$('live').innerHTML='<div style="background:#7b61e0;min-width:30px"></div>'+(j.list||[]).map(x=>`<div>${E[x.game]||'🎁'}</div>`).join('')}
+async function hist(){const j=await api('history');$('il').innerHTML=(j.list||[]).map(x=>`<div class="li"><span>${E[x.game]||''} ${x.game}</span><span>${T(x.bet)} → <b style="color:${x.win>0?'#5f5':'#f66'}">${T(x.win)}</b></span></div>`).join('')||'<div class="mut">Пока пусто</div>'}
+async function rating(){const j=await api('rating');$('rl2').innerHTML=j.list.map((x,i)=>`<div class="li"><span>${i+1}. ${x.name}</span><span>${T(x.wagered)}</span></div>`).join('')}
+async function free24(){const j=await api('free24',{});if(!j.error)toast('+0.005 TON');refresh()}
+async function freeCh(){const j=await api('free',{});if(!j.error)toast('+0.01 TON');refresh()}
+async function stars(){const j=await (await fetch('/api/stars/invoice',{method:'POST',headers:{'x-init-data':tg.initData,'content-type':'application/json'},body:JSON.stringify({stars:+$('st').value})})).json();tg.openInvoice(j.link,()=>setTimeout(refresh,1500))}
+async function wd(){const j=await api('withdraw',{address:$('wa').value,amount:$('wm').value});if(!j.error)toast('Заявка отправлена');refresh()}
+// ракета
+async function rocketPoll(){const j=await api('rocket');if(j.error)return;$('bal').textContent=T(j.balance);
+$('rm').textContent=j.mult.toFixed(2)+'x';$('rm').style.color=j.phase==='crashed'?'#f55':'#fff';
+$('rs').textContent=j.phase==='wait'?'Старт через '+(j.startIn/1000).toFixed(1)+' с · игроков '+j.players:j.phase==='crashed'?'Улетела!':'Летим…';
+$('rh').textContent=j.hist.map(x=>x+'x').join(' · ');const b=$('rbtn');window._r=j;
+if(j.phase==='wait')b.textContent=j.my?'Ставка принята':'Поставить';else if(j.phase==='fly'&&j.my&&!j.my.out)b.textContent='Забрать '+T(j.my.amount*j.mult);else b.textContent='Ждите'}
+async function rocketBtn(){const j=window._r;if(j.phase==='wait'&&!j.my)await api('rocket/bet',{amount:$('rb').value});else if(j.phase==='fly'&&j.my&&!j.my.out){const r=await api('rocket/cash',{});if(!r.error)toast('+'+T(r.win))}}
+// mines
+let mact=false;function mdraw(o={}){$('mg').innerHTML=Array.from({length:25},(_,i)=>`<button onclick="mopen(${i})" ${o.done?.includes(i)?'disabled style="background:#2e7d4a"':''}>${o.mines?.includes(i)?'💣':o.done?.includes(i)?'💎':''}</button>`).join('')}
+mdraw();let mdone=[];
+async function minesBtn(){if(!mact){const j=await api('mines/start',{amount:$('mb').value,mines:$('mm').value});if(j.error)return;mact=true;mdone=[];mdraw();$('mbtn').textContent='Забрать';refresh()}
+else{const j=await api('mines/cash',{});if(j.error)return;mfin(j,'+'+T(j.win))}}
+function mfin(j,t){mact=false;mdraw({mines:j.mines,done:mdone});$('mbtn').textContent='Начать';$('mi').textContent=t;refresh()}
+async function mopen(i){if(!mact)return;const j=await api('mines/open',{cell:i});if(j.error)return;if(j.boom)return mfin(j,'Мина! Проигрыш');mdone.push(i);if(j.cashed)return mfin(j,'Победа +'+T(j.win));mdraw({done:mdone});$('mi').textContent='x'+j.mul.toFixed(2)+' · выигрыш '+T(j.win)}
+// plinko / upgrade
+async function plinko(){const j=await api('plinko',{amount:$('pb').value});if(j.error)return;$('pr').textContent='x'+j.mul;$('bal').textContent=T(j.balance)}
+function uUp(){$('uc').textContent=$('ucs').value;$('um').textContent=(0.95/($('ucs').value/100)).toFixed(2)}
+async function upgrade(){const j=await api('upgrade',{amount:$('ub').value,chance:$('ucs').value});if(j.error)return;$('ur').textContent=j.won?'✅ +'+T(j.win):'❌ Не вышло';$('bal').textContent=T(j.balance)}
+// pvp
+function openPvp(m){pm=m;go('pvpg');$('pt').textContent=m==='solo'?'SOLO':'TEAM';$('pbtns').innerHTML=m==='solo'?'<button class="btn" onclick="pbet()">Войти в банк</button>':'<button class="btn" style="background:#d33" onclick="pbet(\'R\')">Красные</button><button class="btn" style="background:#37d" onclick="pbet(\'B\')">Синие</button>';pp();tim=setInterval(pp,1000)}
+async function pp(){const j=await api('pvp/'+pm);if(j.error)return;$('pp').textContent='Банк: '+T(j.pool);$('pl').textContent=(j.left!=null?'Розыгрыш через '+Math.ceil(j.left/1000)+' с. ':'Ждём игроков. ')+(j.last?'Победитель: '+j.last.winner+' (+'+T(j.last.prize)+')':'');
+$('plist').innerHTML=j.bets.map(b=>`<div class="li"><span>${b.side==='R'?'🔴':b.side==='B'?'🔵':'👤'} ${b.name}</span><span>${T(b.amount)}</span></div>`).join('');refresh()}
+async function pbet(s){await api('pvp/'+pm,{amount:$('pvb').value,side:s});pp()}
+refresh();loadLive();
+</script></body></html>
